@@ -718,7 +718,9 @@ bool AudioDevice::initialize()
     // If this does cause issues we would have to expose setting this value
     // through the public API so the developer can set it to an appropriate
     // value depending on the audio data they intend to play
-    playbackDeviceConfig.periodSizeInFrames = 64;
+
+    // TW is changing this for CustomHobo in order to alleviate popping noises on macOS
+    playbackDeviceConfig.periodSizeInFrames = 512;
 
     if (const auto result = ma_device_init(&*m_context, &playbackDeviceConfig, &*m_playbackDevice); result != MA_SUCCESS)
     {
