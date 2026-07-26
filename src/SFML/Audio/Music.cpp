@@ -42,6 +42,13 @@ namespace sf
 ////////////////////////////////////////////////////////////
 struct Music::Impl
 {
+    // How much audio one onGetData call decodes. This runs on the audio thread, inside the
+    // device data callback, so the whole refill has to fit comfortably inside one period.
+    // A full second of Vorbis takes longer than a period to decode and underruns every time
+    // the buffer runs dry. Keep this several periods' worth so a refill is both cheap and
+    // infrequent; going below ~1024 frames makes miniaudio refill several times per callback.
+    static constexpr std::uint64_t refillFrameCount = 4096;
+
     InputSoundFile            file;     //!< The streamed music file
     std::vector<std::int16_t> samples;  //!< Temporary buffer of samples
     std::recursive_mutex      mutex;    //!< Mutex protecting the data
@@ -53,8 +60,7 @@ struct Music::Impl
         loopSpan.offset = 0;
         loopSpan.length = file.getSampleCount();
 
-        // Resize the internal buffer so that it can contain 1 second of audio samples
-        samples.resize(file.getSampleRate() * file.getChannelCount());
+        samples.resize(refillFrameCount * file.getChannelCount());
     }
 };
 
